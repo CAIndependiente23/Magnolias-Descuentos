@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>¡Probá tu suerte!</title>
+
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+
+body {
+
+    margin: 0;
+
+    min-height: 100vh;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    background:
+        linear-gradient(
+            135deg,
+            #f5f5f5,
+            #dedede
+        );
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    color: #222;
+}
+
+
+.contenedor {
+
+    width: 95%;
+
+    max-width: 650px;
+
+    text-align: center;
+
+    padding: 25px 15px 40px;
+
+}
+
+
+.logo {
+
+    font-size: 22px;
+
+    font-weight: bold;
+
+    margin-bottom: 15px;
+
+    color: #555;
+
+}
+
+
+.titulo {
+
+    font-size: 38px;
+
+    font-weight: 800;
+
+    margin-bottom: 8px;
+
+}
+
+
+.subtitulo {
+
+    color: #666;
+
+    font-size: 17px;
+
+    margin-bottom: 25px;
+
+}
+
+
+/* =========================================
+   PEDIDO
+========================================= */
+
+.pedido-box {
+
+    background: white;
+
+    padding: 22px;
+
+    border-radius: 18px;
+
+    box-shadow:
+        0 8px 25px rgba(0,0,0,0.12);
+
+    margin-bottom: 25px;
+
+}
+
+
+.pedido-box label {
+
+    display: block;
+
+    font-weight: bold;
+
+    margin-bottom: 10px;
+
+}
+
+
+.pedido-input {
+
+    width: 100%;
+
+    padding: 14px;
+
+    border: 2px solid #ddd;
+
+    border-radius: 10px;
+
+    font-size: 18px;
+
+    text-align: center;
+
+    outline: none;
+
+}
+
+
+.pedido-input:focus {
+
+    border-color: #222;
+
+}
+
+
+.boton-continuar {
+
+    margin-top: 12px;
+
+    width: 100%;
+
+    padding: 14px;
+
+    border: none;
+
+    border-radius: 10px;
+
+    background: #222;
+
+    color: white;
+
+    font-size: 17px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+}
+
+
+.boton-continuar:hover {
+
+    background: #444;
+
+}
+
+
+.boton-continuar:disabled {
+
+    opacity: 0.5;
+
+    cursor: wait;
+
+}
+
+
+.mensaje {
+
+    margin-top: 12px;
+
+    font-weight: bold;
+
+}
+
+
+.mensaje.error {
+
+    color: #d33;
+
+}
+
+
+.mensaje.ok {
+
+    color: #29934d;
+
+}
+
+
+/* =========================================
+   TABLERO
+========================================= */
+
+.juego {
+
+    display: none;
+
+}
+
+
+.juego.visible {
+
+    display: block;
+
+}
+
+
+.instruccion {
+
+    font-weight: bold;
+
+    margin-bottom: 15px;
+
+}
+
+
+.tablero {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(5, 1fr);
+
+    gap: 10px;
+
+    max-width: 550px;
+
+    margin: 0 auto;
+
+}
+
+
+.casillero {
+
+    aspect-ratio: 1 / 1;
+
+    border: none;
+
+    border-radius: 14px;
+
+    cursor: pointer;
+
+    background: #222;
+
+    color: white;
+
+    font-size: 28px;
+
+    font-weight: bold;
+
+    box-shadow:
+        0 5px 12px rgba(0,0,0,0.18);
+
+    transition:
+        transform .15s,
+        background .2s,
+        opacity .3s;
+
+}
+
+
+.casillero:hover {
+
+    transform: scale(1.06);
+
+    background: #444;
+
+}
+
+
+.casillero:active {
+
+    transform: scale(.95);
+
+}
+
+
+.casillero.bloqueado {
+
+    cursor: default;
+
+}
+
+
+.casillero.no-elegido {
+
+    opacity: .25;
+
+}
+
+
+.casillero.ganador {
+
+    background: #21a366;
+
+    animation:
+        ganador .7s ease;
+
+}
+
+
+.casillero.perdedor {
+
+    background: #777;
+
+    animation:
+        aparecer .5s ease;
+
+}
+
+
+@keyframes ganador {
+
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.18);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+
+}
+
+
+@keyframes aparecer {
+
+    0% {
+        transform: rotateY(90deg);
+    }
+
+    100% {
+        transform: rotateY(0);
+    }
+
+}
+
+
+/* =========================================
+   RESULTADO
+========================================= */
+
+.resultado {
+
+    display: none;
+
+    margin-top: 25px;
+
+    padding: 25px;
+
+    border-radius: 18px;
+
+    background: white;
+
+    box-shadow:
+        0 8px 25px rgba(0,0,0,.15);
+
+    animation:
+        subir .5s ease;
+
+}
+
+
+.resultado.visible {
+
+    display: block;
+
+}
+
+
+@keyframes subir {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            translateY(20px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            translateY(0);
+
+    }
+
+}
+
+
+.resultado h2 {
+
+    margin:
+        0 0 10px;
+
+    font-size: 32px;
+
+}
+
+
+.codigo {
+
+    display: inline-block;
+
+    margin-top: 15px;
+
+    padding: 13px 20px;
+
+    border:
+        2px dashed #222;
+
+    border-radius: 10px;
+
+    font-size: 23px;
+
+    font-weight: bold;
+
+    letter-spacing: 2px;
+
+    background: #f4f4f4;
+
+}
+
+
+.aclaracion {
+
+    margin-top: 15px;
+
+    color: #666;
+
+    font-size: 14px;
+
+}
+
+
+/* =========================================
+   CARGANDO
+========================================= */
+
+.cargando {
+
+    display: none;
+
+    margin-top: 15px;
+
+    color: #666;
+
+}
+
+
+.cargando.visible {
+
+    display: block;
+
+}
+
+
+/* =========================================
+   CONFETI
+========================================= */
+
+.confeti {
+
+    position: fixed;
+
+    width: 10px;
+
+    height: 10px;
+
+    top: -20px;
+
+    animation:
+        caer linear forwards;
+
+    z-index: 999;
+
+}
+
+
+@keyframes caer {
+
+    to {
+
+        transform:
+            translateY(110vh)
+            rotate(720deg);
+
+    }
+
+}
+
+
+/* =========================================
+   CELULAR
+========================================= */
+
+@media (max-width: 500px) {
+
+    .titulo {
+
+        font-size: 29px;
+
+    }
+
+    .subtitulo {
+
+        font-size: 15px;
+
+    }
+
+    .tablero {
+
+        gap: 7px;
+
+    }
+
+    .casillero {
+
+        border-radius: 10px;
+
+        font-size: 20px;
+
+    }
+
+    .resultado h2 {
+
+        font-size: 27px;
+
+    }
+
+    .codigo {
+
+        font-size: 19px;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="contenedor">
+
+
+    <div class="logo">
+        MI TIENDA
+    </div>
+
+
+    <div class="titulo">
+        🎁 ¡Probá tu suerte!
+    </div>
+
+
+    <div class="subtitulo">
+        Elegí un casillero y descubrí tu premio
+    </div>
+
+
+
+    <!-- =====================================
+         INGRESO DEL PEDIDO
+    ====================================== -->
+
+    <div
+        class="pedido-box"
+        id="pedidoBox"
+    >
+
+        <label>
+            Ingresá tu número de pedido
+        </label>
+
+
+        <input
+            type="text"
+            id="pedido"
+            class="pedido-input"
+            placeholder="Ej: 12345"
+            autocomplete="off"
+        >
+
+
+        <button
+            class="boton-continuar"
+            id="botonContinuar"
+            onclick="verificarPedido()"
+        >
+            Continuar
+        </button>
+
+
+        <div
+            class="cargando"
+            id="cargando"
+        >
+            Verificando...
+        </div>
+
+
+        <div
+            class="mensaje"
+            id="mensaje"
+        ></div>
+
+    </div>
+
+
+
+    <!-- =====================================
+         JUEGO
+    ====================================== -->
+
+    <div
+        class="juego"
+        id="juego"
+    >
+
+        <div class="instruccion">
+
+            Ahora elegí un casillero 👇
+
+        </div>
+
+
+        <div
+            class="tablero"
+            id="tablero"
+        ></div>
+
+
+        <div
+            class="resultado"
+            id="resultado"
+        >
+
+            <h2
+                id="tituloResultado"
+            ></h2>
+
+
+            <div
+                id="mensajeResultado"
+            ></div>
+
+
+            <div
+                class="codigo"
+                id="codigo"
+            ></div>
+
+
+            <div
+                class="aclaracion"
+                id="aclaracion"
+            ></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<script>
+
+
+/*************************************************
+ * URL DEL APPS SCRIPT
+ *************************************************/
+
+const API_URL =
+    "https://script.google.com/macros/s/AKfycbxxV18SgUBJlfaw9YPT4d7XwrGo_s7oBkUDvQt09IYNcaNT8ZtzW4kpw3oi073EPwuX/exec";
+
+
+
+/*************************************************
+ * VARIABLES
+ *************************************************/
+
+let pedidoActual = "";
+
+let juegoTerminado = false;
+
+
+
+const tablero =
+    document.getElementById("tablero");
+
+const juego =
+    document.getElementById("juego");
+
+const mensaje =
+    document.getElementById("mensaje");
+
+const cargando =
+    document.getElementById("cargando");
+
+const botonContinuar =
+    document.getElementById("botonContinuar");
+
+const resultado =
+    document.getElementById("resultado");
+
+const tituloResultado =
+    document.getElementById(
+        "tituloResultado"
+    );
+
+const mensajeResultado =
+    document.getElementById(
+        "mensajeResultado"
+    );
+
+const codigo =
+    document.getElementById("codigo");
+
+const aclaracion =
+    document.getElementById(
+        "aclaracion"
+    );
+
+
+
+/*************************************************
+ * VERIFICAR PEDIDO
+ *************************************************/
+
+async function verificarPedido() {
+
+
+    const input =
+        document.getElementById(
+            "pedido"
+        );
+
+
+    const pedido =
+        input.value.trim();
+
+
+    mensaje.textContent = "";
+
+    mensaje.className =
+        "mensaje";
+
+
+    if (!pedido) {
+
+        mensaje.textContent =
+            "Ingresá tu número de pedido.";
+
+        mensaje.classList.add(
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    /*
+     * Bloquear botón mientras consulta
+     */
+
+    botonContinuar.disabled = true;
+
+    cargando.classList.add(
+        "visible"
+    );
+
+
+    try {
+
+
+        const url =
+            API_URL +
+            "?accion=verificar&pedido=" +
+            encodeURIComponent(pedido);
+
+
+        const respuesta =
+            await fetch(url);
+
+
+        const datos =
+            await respuesta.json();
+
+
+        if (!datos.ok) {
+
+            throw new Error(
+                datos.error ||
+                "Ocurrió un error."
+            );
+
+        }
+
+
+        /*
+         * Pedido ya utilizado
+         */
+
+        if (datos.yaJugo) {
+
+            mensaje.textContent =
+                "⚠️ Este número de pedido ya participó.";
+
+            mensaje.classList.add(
+                "error"
+            );
+
+            return;
+
+        }
+
+
+        /*
+         * Pedido válido
+         */
+
+        pedidoActual = pedido;
+
+
+        document.getElementById(
+            "pedidoBox"
+        ).style.display = "none";
+
+
+        juego.classList.add(
+            "visible"
+        );
+
+
+        crearTablero();
+
+
+    } catch (error) {
+
+
+        mensaje.textContent =
+            "No pudimos verificar el pedido. Intentá nuevamente.";
+
+
+        mensaje.classList.add(
+            "error"
+        );
+
+
+        console.error(error);
+
+
+    } finally {
+
+
+        botonContinuar.disabled =
+            false;
+
+        cargando.classList.remove(
+            "visible"
+        );
+
+    }
+
+}
+
+
+
+/*************************************************
+ * CREAR TABLERO
+ *************************************************/
+
+function crearTablero() {
+
+
+    tablero.innerHTML = "";
+
+
+    for (
+        let i = 1;
+        i <= 25;
+        i++
+    ) {
+
+
+        const boton =
+            document.createElement(
+                "button"
+            );
+
+
+        boton.className =
+            "casillero";
+
+
+        boton.textContent =
+            "?";
+
+
+        boton.addEventListener(
+            "click",
+            function() {
+
+                elegirCasillero(
+                    i,
+                    boton
+                );
+
+            }
+        );
+
+
+        tablero.appendChild(
+            boton
+        );
+
+    }
+
+}
+
+
+
+/*************************************************
+ * ELEGIR CASILLERO
+ *************************************************/
+
+async function elegirCasillero(
+    numero,
+    boton
+) {
+
+
+    if (juegoTerminado) {
+
+        return;
+
+    }
+
+
+    juegoTerminado = true;
+
+
+    const casilleros =
+        document.querySelectorAll(
+            ".casillero"
+        );
+
+
+    casilleros.forEach(
+        casillero => {
+
+            casillero.disabled =
+                true;
+
+            if (
+                casillero !== boton
+            ) {
+
+                casillero.classList.add(
+                    "no-elegido"
+                );
+
+            }
+
+        }
+    );
+
+
+    boton.textContent =
+        "⏳";
+
+
+    try {
+
+
+        const url =
+            API_URL +
+            "?accion=jugar" +
+            "&pedido=" +
+            encodeURIComponent(
+                pedidoActual
+            ) +
+            "&casillero=" +
+            numero;
+
+
+        const respuesta =
+            await fetch(url);
+
+
+        const datos =
+            await respuesta.json();
+
+
+        if (!datos.ok) {
+
+            throw new Error(
+                datos.error ||
+                "Error"
+            );
+
+        }
+
+
+        /*
+         * Por seguridad,
+         * volvemos a comprobar
+         * si ya estaba registrado.
+         */
+
+        if (datos.yaJugo) {
+
+            boton.textContent =
+                "⚠️";
+
+            tituloResultado.textContent =
+                "Este pedido ya participó.";
+
+            mensajeResultado.textContent =
+                "";
+
+            codigo.textContent =
+                "";
+
+            aclaracion.textContent =
+                "";
+
+            resultado.classList.add(
+                "visible"
+            );
+
+            return;
+
+        }
+
+
+        /*
+         * GANÓ
+         */
+
+        if (
+            datos.resultado ===
+            "GANÓ"
+        ) {
+
+
+            boton.textContent =
+                "🎉";
+
+
+            boton.classList.add(
+                "ganador"
+            );
+
+
+            mostrarGanador(
+                datos
+            );
+
+
+            lanzarConfeti();
+
+
+        }
+
+
+        /*
+         * PERDIÓ
+         */
+
+        else {
+
+
+            boton.textContent =
+                "😢";
+
+
+            boton.classList.add(
+                "perdedor"
+            );
+
+
+            mostrarPerdedor();
+
+        }
+
+
+    } catch (error) {
+
+
+        console.error(error);
+
+
+        juegoTerminado =
+            false;
+
+
+        casilleros.forEach(
+            casillero => {
+
+                casillero.disabled =
+                    false;
+
+                casillero.classList.remove(
+                    "no-elegido"
+                );
+
+            }
+        );
+
+
+        boton.textContent =
+            "?";
+
+
+        alert(
+            "Hubo un problema al registrar la jugada. Intentá nuevamente."
+        );
+
+    }
+
+}
+
+
+
+/*************************************************
+ * GANADOR
+ *************************************************/
+
+function mostrarGanador(
+    datos
+) {
+
+
+    resultado.classList.add(
+        "visible"
+    );
+
+
+    tituloResultado.textContent =
+        "🎉 ¡GANASTE!";
+
+
+    mensajeResultado.innerHTML =
+        "¡Felicitaciones! Ganaste un " +
+        "<strong>" +
+        datos.descuento +
+        " de descuento</strong>.";
+
+
+    codigo.textContent =
+        datos.codigo;
+
+
+    aclaracion.textContent =
+        "Presentá este código al momento de realizar tu compra.";
+
+}
+
+
+
+/*************************************************
+ * PERDEDOR
+ *************************************************/
+
+function mostrarPerdedor() {
+
+
+    resultado.classList.add(
+        "visible"
+    );
+
+
+    tituloResultado.textContent =
+        "😢 La próxima será...";
+
+
+    mensajeResultado.textContent =
+        "Esta vez no hubo premio. ¡Gracias por participar!";
+
+
+    codigo.textContent =
+        "";
+
+
+    aclaracion.textContent =
+        "";
+
+}
+
+
+
+/*************************************************
+ * CONFETI
+ *************************************************/
+
+function lanzarConfeti() {
+
+
+    for (
+        let i = 0;
+        i < 80;
+        i++
+    ) {
+
+
+        const confeti =
+            document.createElement(
+                "div"
+            );
+
+
+        confeti.className =
+            "confeti";
+
+
+        confeti.style.left =
+            Math.random() * 100 +
+            "vw";
+
+
+        confeti.style.animationDuration =
+            (
+                2 +
+                Math.random() * 3
+            ) +
+            "s";
+
+
+        confeti.style.background =
+            elegirColor();
+
+
+        document.body.appendChild(
+            confeti
+        );
+
+
+        setTimeout(
+            () => {
+
+                confeti.remove();
+
+            },
+            5000
+        );
+
+    }
+
+}
+
+
+
+/*************************************************
+ * COLORES CONFETI
+ *************************************************/
+
+function elegirColor() {
+
+
+    const colores = [
+
+        "#ff4d4d",
+
+        "#ffd43b",
+
+        "#4dabf7",
+
+        "#69db7c",
+
+        "#cc5de8",
+
+        "#ff922b"
+
+    ];
+
+
+    return colores[
+        Math.floor(
+            Math.random() *
+            colores.length
+        )
+    ];
+
+}
+
+
+
+/*************************************************
+ * ENTER EN NÚMERO DE PEDIDO
+ *************************************************/
+
+document
+    .getElementById("pedido")
+    .addEventListener(
+        "keydown",
+        function(event) {
+
+            if (
+                event.key ===
+                "Enter"
+            ) {
+
+                verificarPedido();
+
+            }
+
+        }
+    );
+
+</script>
+
+
+</body>
+
+</html>
